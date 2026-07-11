@@ -12,11 +12,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $confirm  = $_POST['confirm_password'] ?? '';
     $role     = $_POST['role'] ?? 'kasir';
+    $email    = trim($_POST['email'] ?? '');
 
     if (!in_array($role, ['kasir', 'trainer'])) {
         $error = 'Role tidak valid.';
-    } elseif ($nama === '' || $username === '' || $password === '' || $confirm === '') {
+    } elseif ($nama === '' || $username === '' || $password === '' || $confirm === '' || $email === '') {
         $error = 'Semua field wajib diisi.';
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = 'Format email tidak valid.';
     } elseif (strlen($username) < 4) {
         $error = 'Username minimal 4 karakter.';
     } elseif (strlen($password) < 8 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
@@ -34,8 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             // Hash password dan insert
             $hashed = password_hash($password, PASSWORD_DEFAULT);
-            $stmt2 = $conn->prepare("INSERT INTO users (nama, username, password, role, status) VALUES (?, ?, ?, ?, 'pending')");
-            $stmt2->bind_param('ssss', $nama, $username, $hashed, $role);
+            $stmt2 = $conn->prepare("INSERT INTO users (nama, username, email, password, role, status) VALUES (?, ?, ?, ?, ?, 'pending')");
+            $stmt2->bind_param('sssss', $nama, $username, $email, $hashed, $role);
             if ($stmt2->execute()) {
                 $success = 'Registrasi berhasil! Menunggu persetujuan Admin.';
             } else {
@@ -195,6 +198,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                          style="border-radius:0 2rem 2rem 0;"
                          placeholder="Nama Lengkap"
                          value="<?= htmlspecialchars($_POST['nama'] ?? '') ?>" required>
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="form-group">
+                <div class="input-group">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text" style="border-radius:2rem 0 0 2rem; border:1px solid #d1d3e2; background:#f8f9fc;">
+                      <i class="fas fa-envelope text-primary"></i>
+                    </span>
+                  </div>
+                  <input type="email" name="email" id="email" class="form-control form-control-user"
+                         style="border-radius:0 2rem 2rem 0;"
+                         placeholder="Alamat Email"
+                         value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" required>
                 </div>
               </div>
 
