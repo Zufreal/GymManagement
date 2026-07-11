@@ -13,6 +13,7 @@ $page_title = $page_title ?? 'Gym Management';
 <link href="<?= asset('css/sb-admin-2.min.css') ?>" rel="stylesheet">
 <link href="<?= asset('css/custom.css') ?>" rel="stylesheet">
 <link href="<?= asset('vendor/datatables/dataTables.bootstrap4.min.css') ?>" rel="stylesheet">
+<?php if (!empty($extra_css)) echo $extra_css; ?>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
   // Restore dark mode before paint to prevent flash
