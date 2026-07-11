@@ -171,11 +171,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
               </div>
 
-              <div class="form-group mb-3">
+              <div class="form-group mb-3 d-flex justify-content-between align-items-center">
                 <div class="form-check custom-checkbox small">
                   <input type="checkbox" class="form-check-input" id="customCheck">
                   <label class="form-check-label text-muted" for="customCheck">Ingat Saya</label>
                 </div>
+                <a href="<?= base_url('auth/forgot_password.php') ?>" class="small text-primary fw-semibold text-decoration-none">
+                  <i class="fas fa-key me-1"></i>Lupa Password?
+                </a>
               </div>
 
               <button type="submit" class="btn btn-login btn-block w-100">
