@@ -108,6 +108,70 @@ if($export==='excel'){
     exit;
 }
 
+// --- EXPORT: PDF (DomPDF) ---
+if($export==='pdf'){
+    require_once __DIR__.'/../vendor/dompdf/autoload.inc.php';
+    $options = new \Dompdf\Options();
+    $options->set('isHtml5ParserEnabled', true);
+    $options->set('isRemoteEnabled', true);
+    $dompdf = new \Dompdf\Dompdf($options);
+
+    $html = '
+    <!DOCTYPE html>
+    <html lang="id">
+    <head>
+    <meta charset="UTF-8">
+    <title>'.htmlspecialchars($title).'</title>
+    <style>
+        body { font-family: "Helvetica", Arial, sans-serif; color: #333; font-size: 11px; }
+        .print-header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 15px; }
+        .print-header h1 { margin: 0; font-size: 20px; }
+        .print-header p { margin: 4px 0 0; font-size: 11px; color: #666; }
+        .meta-info { width: 100%; margin-bottom: 10px; color: #555; }
+        .meta-info td { padding: 0; }
+        table.data-table { border-collapse: collapse; width: 100%; font-size: 10px; margin-bottom: 15px; }
+        table.data-table th, table.data-table td { border: 1px solid #ddd; padding: 6px; }
+        table.data-table th { background: #4e73df; color: #fff; text-align: left; }
+        .summary-box { background: #f0f0f0; padding: 10px; border-left: 4px solid #4e73df; font-size: 11px; }
+        .summary-box strong { color: #4e73df; }
+    </style>
+    </head>
+    <body>
+    <div class="print-header">
+        <h1>AMBAGYM</h1>
+        <p>Gym Management System</p>
+    </div>
+    <table class="meta-info">
+        <tr>
+            <td><strong>'.htmlspecialchars($title).'</strong></td>
+            <td style="text-align: right;">Periode: '.htmlspecialchars($dari).' s/d '.htmlspecialchars($sampai).'</td>
+        </tr>
+    </table>
+    <table class="data-table">
+    <thead><tr>';
+    foreach($headers as $h) $html .= "<th>".htmlspecialchars($h)."</th>";
+    $html .= '</tr></thead><tbody>';
+    foreach ($allData as $r) {
+        $html .= "<tr>";
+        foreach($r as $v) $html .= "<td>".htmlspecialchars((string)$v)."</td>";
+        $html .= "</tr>";
+    }
+    $html .= '</tbody></table>
+    <div class="summary-box">
+        Total Data: <strong>'.$summary_count.'</strong> baris';
+    if ($jenis === 'pembayaran') {
+        $html .= ' &nbsp;|&nbsp; Total Pemasukan: <strong>'.rupiah($summary_total).'</strong>';
+    }
+    $html .= '</div>
+    </body></html>';
+
+    $dompdf->loadHtml($html);
+    $dompdf->setPaper('A4', 'portrait');
+    $dompdf->render();
+    $dompdf->stream($jenis."_".date('Ymd').".pdf", ["Attachment" => true]);
+    exit;
+}
+
 // --- EXPORT: Print (Professional Layout) ---
 if($export==='print'){
 ?>
@@ -186,7 +250,8 @@ include __DIR__.'/../layouts/header.php'; include __DIR__.'/../layouts/sidebar.p
 <input type="date" name="sampai" value="<?= htmlspecialchars($sampai) ?>" class="form-control mr-2 mb-2">
 <button class="btn btn-primary mr-2 mb-2"><i class="fas fa-filter mr-1"></i> Filter</button>
 <a class="btn btn-success mr-1 mb-2" href="?jenis=<?= $jenis ?>&dari=<?= htmlspecialchars($dari) ?>&sampai=<?= htmlspecialchars($sampai) ?>&export=excel"><i class="fas fa-file-excel mr-1"></i> Excel</a>
-<a class="btn btn-danger mb-2" target="_blank" href="?jenis=<?= $jenis ?>&dari=<?= htmlspecialchars($dari) ?>&sampai=<?= htmlspecialchars($sampai) ?>&export=print"><i class="fas fa-print mr-1"></i> Print/PDF</a>
+<a class="btn btn-danger mr-1 mb-2" href="?jenis=<?= $jenis ?>&dari=<?= htmlspecialchars($dari) ?>&sampai=<?= htmlspecialchars($sampai) ?>&export=pdf"><i class="fas fa-file-pdf mr-1"></i> PDF</a>
+<a class="btn btn-secondary mb-2" target="_blank" href="?jenis=<?= $jenis ?>&dari=<?= htmlspecialchars($dari) ?>&sampai=<?= htmlspecialchars($sampai) ?>&export=print"><i class="fas fa-print mr-1"></i> Print</a>
 </form>
 </div>
 </div>
