@@ -241,7 +241,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                   </div>
                   <input type="password" name="password" id="password" class="form-control form-control-user"
                          style="border-radius:0 2rem 2rem 0;"
-                         placeholder="Password (min. 6 karakter)" required minlength="6">
+                         placeholder="Password (min. 8 karakter, kombinasi huruf dan angka)" required minlength="8">
                   <span class="toggle-password" onclick="togglePwd('password', this)">
                     <i class="fas fa-eye"></i>
                   </span>

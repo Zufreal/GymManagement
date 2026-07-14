@@ -188,7 +188,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             <div class="divider-line"></div>
             
-            <div class="text-center small text-muted mb-3">Default akun Owner: username 'owner', password 'owner' (jika ada)</div>
             <div class="text-center">
               <a class="link-register" href="<?= base_url('auth/register.php') ?>">
                 <i class="fas fa-user-plus me-1"></i> Belum punya akun? Daftar!
