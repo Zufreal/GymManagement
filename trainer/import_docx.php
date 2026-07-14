@@ -8,12 +8,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file'])) {
     $file = $_FILES['file']['tmp_name'];
     
     if (empty($file)) {
-        header("Location: index.php?msg=file_empty");
+        $_SESSION['swal_error'] = 'File kosong atau tidak dipilih.';
+        header("Location: index.php");
         exit;
     }
 
     try {
         $phpWord = \PhpOffice\PhpWord\IOFactory::load($file);
+        $inserted = 0;
+        $failed = 0;
+        $errors = [];
         
         foreach ($phpWord->getSections() as $section) {
             foreach ($section->getElements() as $element) {
@@ -51,8 +55,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file'])) {
                             
                             if ($nama) {
                                 $s = $conn->prepare("INSERT INTO trainer (nama_trainer, spesialisasi, nomor_hp, email, status) VALUES (?, ?, ?, ?, 'aktif')");
-                                $s->bind_param('ssss', $nama, $spesialisasi, $hp, $email);
-                                $s->execute();
+                                if ($s) {
+                                    $s->bind_param('ssss', $nama, $spesialisasi, $hp, $email);
+                                    if ($s->execute()) {
+                                        $inserted++;
+                                    } else {
+                                        $failed++;
+                                        $errors[] = "Trainer $nama: " . $s->error;
+                                    }
+                                } else {
+                                    $failed++;
+                                    $errors[] = "Query Error: " . $conn->error;
+                                }
+                            } else {
+                                $failed++;
+                                $errors[] = "Nama trainer kosong.";
                             }
                         }
                     }
@@ -60,10 +77,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file'])) {
             }
         }
         
-        header("Location: index.php?msg=import_success");
+        if ($inserted > 0) {
+            $_SESSION['swal_success'] = "Berhasil mengimpor $inserted data trainer.";
+            if ($failed > 0) {
+                $_SESSION['swal_info'] = "$failed data gagal diimpor. (" . implode(', ', array_slice($errors, 0, 3)) . (count($errors) > 3 ? '...' : '') . ")";
+            }
+        } else {
+            $_SESSION['swal_error'] = "Tidak ada data yang berhasil diimpor. " . ($failed > 0 ? "Gagal: $failed baris. (" . implode(', ', array_slice($errors, 0, 3)) . ")" : "Pastikan format tabel sesuai.");
+        }
+        header("Location: index.php");
         exit;
-    } catch (Exception $e) {
-        header("Location: index.php?msg=import_error");
+    } catch (\Throwable $e) {
+        $_SESSION['swal_error'] = "Terjadi kesalahan saat memproses file: " . $e->getMessage();
+        header("Location: index.php");
         exit;
     }
 }

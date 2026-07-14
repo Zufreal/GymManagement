@@ -84,6 +84,7 @@ include __DIR__ . '/../layouts/navbar.php';
             <label>Pilih File DOCX</label>
             <input type="file" name="file" class="form-control-file" accept=".docx" required>
             <small class="text-muted mt-2 d-block">Pastikan file DOCX berisi tabel dengan urutan kolom: Kode Member, Nama Lengkap, Jenis Kelamin (L/P), Nomor HP, Alamat.</small>
+            <a href="<?= base_url('contoh_import_member.docx') ?>" class="btn btn-sm btn-outline-info mt-2" download><i class="fas fa-download"></i> Unduh Contoh Format</a>
           </div>
         </div>
         <div class="modal-footer">
