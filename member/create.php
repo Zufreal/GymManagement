@@ -24,16 +24,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($hp !== '' && !preg_match('/^[0-9+\-\s]{8,20}$/', $hp)) $errors[] = 'Nomor HP tidak valid.';
 
     $foto = null;
-    if (!empty($_FILES['foto']['name'])) {
-        $allowed = ['image/jpeg','image/png','image/webp'];
-        if (!in_array($_FILES['foto']['type'], $allowed)) $errors[] = 'Foto harus jpg/png/webp.';
-        elseif ($_FILES['foto']['size'] > 2*1024*1024) $errors[] = 'Foto maksimal 2MB.';
-        else {
-            $ext = pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION);
-            $foto = 'mbr_' . time() . '.' . $ext;
-            move_uploaded_file($_FILES['foto']['tmp_name'], __DIR__ . '/../assets/uploads/' . $foto);
-        }
-    }
 
     $tgl_berakhir = null;
     if ($membership_id) {
@@ -54,7 +44,7 @@ include __DIR__ . '/../layouts/navbar.php';
 <h1 class="h3 mb-2 text-gray-800">Tambah Member</h1>
 <div class="card shadow mb-4"><div class="card-body">
 <?php if ($errors): ?><div class="alert alert-danger"><?= implode('<br>', array_map('htmlspecialchars',$errors)) ?></div><?php endif; ?>
-<form method="post" enctype="multipart/form-data">
+<form method="post">
 <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
   <div class="form-row">
     <div class="form-group col-md-4"><label>Kode Member *</label><input name="kode_member" class="form-control" required value="MBR<?= str_pad(rand(100,999),3,'0',STR_PAD_LEFT) ?>"></div>
@@ -72,7 +62,7 @@ include __DIR__ . '/../layouts/navbar.php';
     <div class="form-group col-md-4"><label>Membership</label><select name="membership_id" class="form-control"><option value="">-- Pilih --</option><?php foreach ($ms_list as $m): ?><option value="<?= $m['id_membership'] ?>"><?= htmlspecialchars($m['nama_paket']) ?> (<?= $m['durasi'] ?> hari)</option><?php endforeach; ?></select></div>
     <div class="form-group col-md-4"><label>Status</label><select name="status" class="form-control"><option value="aktif">Aktif</option><option value="nonaktif">Non-aktif</option></select></div>
   </div>
-  <div class="form-group"><label>Foto (jpg/png, max 2MB)</label><input type="file" name="foto" accept="image/*" class="form-control-file"></div>
+
   <button class="btn btn-primary">Simpan</button>
   <a href="index.php" class="btn btn-secondary">Batal</a>
 </form>

@@ -22,12 +22,6 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     if ($email !== '' && !filter_var($email,FILTER_VALIDATE_EMAIL)) $errors[]='Email tidak valid.';
     if ($hp !== '' && !preg_match('/^[0-9+\-\s]{8,20}$/',$hp)) $errors[]='No HP tidak valid.';
     $foto=$data['foto'];
-    if (!empty($_FILES['foto']['name'])) {
-        $allowed=['image/jpeg','image/png','image/webp'];
-        if (!in_array($_FILES['foto']['type'],$allowed)) $errors[]='Foto harus jpg/png/webp.';
-        elseif ($_FILES['foto']['size']>2*1024*1024) $errors[]='Max 2MB.';
-        else { $ext=pathinfo($_FILES['foto']['name'],PATHINFO_EXTENSION); $foto='mbr_'.time().'.'.$ext; move_uploaded_file($_FILES['foto']['tmp_name'], __DIR__.'/../assets/uploads/'.$foto); }
-    }
     $tgl_berakhir=null;
     if ($membership_id) foreach ($ms_list as $m) if ($m['id_membership']==$membership_id) $tgl_berakhir=date('Y-m-d', strtotime($tgl_daftar.' +'.$m['durasi'].' days'));
     if (!$errors) {
@@ -44,7 +38,7 @@ include __DIR__.'/../layouts/navbar.php';
 <h1 class="h3 mb-2 text-gray-800">Edit Member</h1>
 <div class="card shadow mb-4"><div class="card-body">
 <?php if($errors):?><div class="alert alert-danger"><?= implode('<br>',array_map('htmlspecialchars',$errors)) ?></div><?php endif;?>
-<form method="post" enctype="multipart/form-data">
+<form method="post">
 <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
   <div class="form-row">
     <div class="form-group col-md-4"><label>Kode *</label><input name="kode_member" class="form-control" value="<?= htmlspecialchars($data['kode_member']) ?>" required></div>
@@ -62,8 +56,7 @@ include __DIR__.'/../layouts/navbar.php';
     <div class="form-group col-md-4"><label>Membership</label><select name="membership_id" class="form-control"><option value="">-</option><?php foreach($ms_list as $m):?><option value="<?= $m['id_membership'] ?>" <?= $data['membership_id']==$m['id_membership']?'selected':'' ?>><?= htmlspecialchars($m['nama_paket']) ?></option><?php endforeach;?></select></div>
     <div class="form-group col-md-4"><label>Status</label><select name="status" class="form-control"><option value="aktif" <?= $data['status']==='aktif'?'selected':'' ?>>Aktif</option><option value="nonaktif" <?= $data['status']==='nonaktif'?'selected':'' ?>>Non-aktif</option></select></div>
   </div>
-  <?php if ($data['foto']): ?><div class="mb-2"><img src="<?= asset('uploads/'.$data['foto']) ?>" height="80"></div><?php endif; ?>
-  <div class="form-group"><label>Ganti Foto</label><input type="file" name="foto" class="form-control-file"></div>
+
   <button class="btn btn-primary">Update</button>
   <a href="index.php" class="btn btn-secondary">Batal</a>
 </form>
