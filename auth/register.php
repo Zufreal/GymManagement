@@ -1,7 +1,12 @@
 <?php
 session_start();
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/google.php';
+
 if (isset($_SESSION['user'])) redirect('dashboard/index.php');
+
+$client = getGoogleClient();
+$google_login_url = $client->createAuthUrl();
 
 $error = '';
 $success = '';
@@ -37,9 +42,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             // Hash password dan insert
             $hashed = password_hash($password, PASSWORD_DEFAULT);
-            $stmt2 = $conn->prepare("INSERT INTO users (nama, username, email, password, role, status) VALUES (?, ?, ?, ?, ?, 'pending')");
-            $stmt2->bind_param('sssss', $nama, $username, $email, $hashed, $role);
+            $google_id = $_SESSION['google_register']['google_id'] ?? null;
+            $foto = $_SESSION['google_register']['picture'] ?? null;
+            
+            $stmt2 = $conn->prepare("INSERT INTO users (nama, username, email, password, role, status, google_id, foto) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)");
+            $stmt2->bind_param('sssssss', $nama, $username, $email, $hashed, $role, $google_id, $foto);
             if ($stmt2->execute()) {
+                unset($_SESSION['google_register']);
                 $success = 'Registrasi berhasil! Menunggu persetujuan Admin.';
             } else {
                 $error = 'Gagal mendaftarkan akun. Silakan coba lagi.';
@@ -47,6 +56,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+$nama_val = $_POST['nama'] ?? $_SESSION['google_register']['name'] ?? '';
+$email_val = $_POST['email'] ?? $_SESSION['google_register']['email'] ?? '';
+$username_val = $_POST['username'] ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -169,6 +182,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <!-- Alert Messages -->
+            <?php if (isset($_SESSION['google_register']) && !$error && !$success): ?>
+              <div class="alert alert-info d-flex align-items-center" role="alert">
+                <i class="fab fa-google mr-2"></i>
+                Melanjutkan pendaftaran dengan Google. Silakan lengkapi username, password dan role Anda.
+              </div>
+            <?php endif; ?>
             <?php if ($error): ?>
               <div class="alert alert-danger d-flex align-items-center" role="alert">
                 <i class="fas fa-exclamation-circle mr-2"></i>
@@ -197,7 +216,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                   <input type="text" name="nama" id="nama" class="form-control form-control-user"
                          style="border-radius:0 2rem 2rem 0;"
                          placeholder="Nama Lengkap"
-                         value="<?= htmlspecialchars($_POST['nama'] ?? '') ?>" required>
+                         value="<?= htmlspecialchars($nama_val) ?>" required>
                 </div>
               </div>
 
@@ -212,7 +231,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                   <input type="email" name="email" id="email" class="form-control form-control-user"
                          style="border-radius:0 2rem 2rem 0;"
                          placeholder="Alamat Email"
-                         value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" required>
+                         value="<?= htmlspecialchars($email_val) ?>" required <?php if(isset($_SESSION['google_register'])) echo 'readonly'; ?>>
                 </div>
               </div>
 
@@ -227,7 +246,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                   <input type="text" name="username" id="username" class="form-control form-control-user"
                          style="border-radius:0 2rem 2rem 0;"
                          placeholder="Username (min. 4 karakter)"
-                         value="<?= htmlspecialchars($_POST['username'] ?? '') ?>" required minlength="4">
+                         value="<?= htmlspecialchars($username_val) ?>" required minlength="4">
                 </div>
               </div>
 
@@ -282,9 +301,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               </div>
 
               <!-- Submit -->
-              <button type="submit" class="btn btn-register btn-block" id="btnRegister">
+              <button type="submit" class="btn btn-register btn-block mb-3" id="btnRegister">
                 <i class="fas fa-user-plus mr-1"></i> Daftar
               </button>
+              
+              <?php if (!isset($_SESSION['google_register'])): ?>
+              <a href="<?= htmlspecialchars($google_login_url) ?>" class="btn btn-outline-danger btn-block w-100" style="border-radius: 2rem; padding: .75rem; font-weight: 600;">
+                <i class="fab fa-google me-1"></i> Daftar dengan Google
+              </a>
+              <?php endif; ?>
             </form>
 
             <div class="divider-line"></div>

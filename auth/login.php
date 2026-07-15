@@ -1,7 +1,12 @@
 <?php
 session_start();
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/google.php';
+
 if (isset($_SESSION['user'])) redirect('dashboard/index.php');
+
+$client = getGoogleClient();
+$google_login_url = $client->createAuthUrl();
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -181,9 +186,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </a>
               </div>
 
-              <button type="submit" class="btn btn-login btn-block w-100">
+              <button type="submit" class="btn btn-login btn-block w-100 mb-3">
                 <i class="fas fa-sign-in-alt me-1"></i> Login
               </button>
+              
+              <a href="<?= htmlspecialchars($google_login_url) ?>" class="btn btn-outline-danger btn-block w-100" style="border-radius: 2rem; padding: .75rem; font-weight: 600;">
+                <i class="fab fa-google me-1"></i> Login dengan Google
+              </a>
             </form>
             
             <div class="divider-line"></div>

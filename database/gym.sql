@@ -9,10 +9,13 @@ CREATE TABLE users (
   id_user INT AUTO_INCREMENT PRIMARY KEY,
   nama VARCHAR(100) NOT NULL,
   username VARCHAR(50) UNIQUE NOT NULL,
+  email VARCHAR(255),
   password VARCHAR(255) NOT NULL,
-  role ENUM('admin','kasir','trainer','owner') NOT NULL DEFAULT 'admin',
-  status ENUM('aktif','nonaktif') DEFAULT 'aktif',
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  foto VARCHAR(255),
+  role ENUM('admin','kasir','trainer','owner','user') NOT NULL DEFAULT 'admin',
+  status ENUM('aktif','nonaktif','pending') DEFAULT 'aktif',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  google_id VARCHAR(255) NULL UNIQUE
 ) ENGINE=InnoDB;
 
 -- default password = admin123
