@@ -4,17 +4,7 @@ check_access(['admin', 'kasir']);
 $page_title='Pembayaran';
 $extra_css = '<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap4-theme@1.0.0/dist/select2-bootstrap4.min.css" rel="stylesheet">
-<style>
-  .select2-container .select2-selection--single { height: calc(2.25rem + 2px) !important; }
-  .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered { line-height: calc(2.25rem + 2px) !important; }
-  .select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow { height: calc(2.25rem + 2px) !important; }
-  body.dark-mode .select2-container--bootstrap4 .select2-selection { background:#2a2d3a; border-color:#444; color:#c9cdd6; }
-  body.dark-mode .select2-container--bootstrap4 .select2-selection__rendered { color:#c9cdd6; }
-  body.dark-mode .select2-dropdown { background:#2a2d3a; border-color:#444; color:#c9cdd6; }
-  body.dark-mode .select2-container--bootstrap4 .select2-results__option { color:#c9cdd6; }
-  body.dark-mode .select2-container--bootstrap4 .select2-results__option--highlighted { background:#4e73df; }
-  body.dark-mode .select2-search__field { background:#1e2130; border-color:#444; color:#c9cdd6; }
-</style>';
+<link href="<?= asset("css/select2-dark.css") ?>" rel="stylesheet">';
 $action=$_GET['action']??''; $id=(int)($_GET['id']??0);
 if($_SERVER['REQUEST_METHOD']==='POST'){
     verify_csrf_token($_POST['csrf_token'] ?? '');
